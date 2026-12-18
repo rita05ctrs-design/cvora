@@ -225,10 +225,15 @@ async function fetchGeminiWithFallback(
         (m) =>
           m.name &&
           m.name.includes("gemini") &&
+          !/(image|tts|audio|video|embedding|robotics|computer-use|aqa)/i.test(m.name) &&
           m.supportedGenerationMethods?.includes("generateContent")
       );
       const preferred =
-        candidates.find((m) => m.name!.includes("flash")) ?? candidates[0];
+        candidates.find((m) => /gemini-2\.5-flash$/i.test(m.name!)) ??
+        candidates.find((m) => /gemini-2\.0-flash$/i.test(m.name!)) ??
+        candidates.find((m) => /gemini-1\.5-flash/i.test(m.name!)) ??
+        candidates.find((m) => m.name!.includes("flash")) ??
+        candidates[0];
       if (preferred?.name) {
         res = await fetch(`${buildUrl(preferred.name)}?key=${encodeURIComponent(apiKey)}`, {
           method: "POST",
