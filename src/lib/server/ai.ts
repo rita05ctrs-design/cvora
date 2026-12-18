@@ -51,7 +51,7 @@ export function getAiConfig(): AiConfigStatus & {
       (resolvedProvider === "anthropic"
         ? "claude-3-5-sonnet-latest"
         : resolvedProvider === "gemini"
-          ? "gemini-2.0-flash"
+          ? "gemini-2.5-flash"
           : "gpt-4o-mini");
     return {
       configured: true,
@@ -197,6 +197,58 @@ function extractJsonObject(raw: string): AiAssistResult {
   }
 }
 
+async function fetchGeminiWithFallback(
+  apiKey: string,
+  model: string,
+  baseUrl: string,
+  payload: unknown
+): Promise<string> {
+  const buildUrl = (m: string) =>
+    baseUrl ||
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m.replace(/^models\//, ""))}:generateContent`;
+
+  let res = await fetch(`${buildUrl(model)}?key=${encodeURIComponent(apiKey)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (res.status === 404 && !baseUrl) {
+    const listRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+    );
+    if (listRes.ok) {
+      const listData = (await listRes.json()) as {
+        models?: { name?: string; supportedGenerationMethods?: string[] }[];
+      };
+      const candidates = (listData.models || []).filter(
+        (m) =>
+          m.name &&
+          m.name.includes("gemini") &&
+          m.supportedGenerationMethods?.includes("generateContent")
+      );
+      const preferred =
+        candidates.find((m) => m.name!.includes("flash")) ?? candidates[0];
+      if (preferred?.name) {
+        res = await fetch(`${buildUrl(preferred.name)}?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      }
+    }
+  }
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`AI provider error (${res.status}): ${errText.slice(0, 140)}`);
+  }
+  const data = (await res.json()) as {
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
+  };
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+}
+
 export async function runServerAiAssist(params: {
   action: AiActionType;
   locale: SupportedLocale;
@@ -238,25 +290,11 @@ export async function runServerAiAssist(params: {
   }
 
   if (cfg.provider === "gemini") {
-    const endpoint =
-      cfg.baseUrl ||
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`;
-    const res = await fetch(`${endpoint}?key=${encodeURIComponent(cfg.apiKey)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-        generationConfig: { responseMimeType: "application/json" },
-      }),
+    const text = await fetchGeminiWithFallback(cfg.apiKey, cfg.model, cfg.baseUrl, {
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+      generationConfig: { responseMimeType: "application/json" },
     });
-    if (!res.ok) {
-      throw new Error(`AI provider error (${res.status})`);
-    }
-    const data = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
     return extractJsonObject(text);
   }
 
@@ -350,23 +388,11 @@ ${JSON.stringify(input, null, 2)}`;
     const data = (await res.json()) as { content?: { text?: string }[] };
     rawText = data.content?.[0]?.text || "";
   } else if (cfg.provider === "gemini") {
-    const endpoint =
-      cfg.baseUrl ||
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`;
-    const res = await fetch(`${endpoint}?key=${encodeURIComponent(cfg.apiKey)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-        generationConfig: { responseMimeType: "application/json" },
-      }),
+    rawText = await fetchGeminiWithFallback(cfg.apiKey, cfg.model, cfg.baseUrl, {
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+      generationConfig: { responseMimeType: "application/json" },
     });
-    if (!res.ok) throw new Error(`AI provider error (${res.status})`);
-    const data = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
-    rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
   } else {
     const endpointBase = (cfg.baseUrl || "https://api.openai.com/v1").replace(/\/$/, "");
     const headers: Record<string, string> = { "Content-Type": "application/json" };
