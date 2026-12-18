@@ -1,0 +1,486 @@
+import { DEFAULT_SECTION_ORDER, type CvDocument, type SupportedLocale, type TemplateId } from "@/types/cv";
+
+export function getSampleCv(locale: SupportedLocale, templateId: TemplateId = "modern"): CvDocument {
+  const now = "2026-12-18T12:00:00.000Z";
+
+  if (locale === "en") {
+    return {
+      id: `sample-en-${templateId}`,
+      title: "Clara Bennett — Product Manager",
+      language: "en",
+      templateId,
+      createdAt: now,
+      updatedAt: now,
+      personal: {
+        firstName: "Clara",
+        lastName: "Bennett",
+        jobTitle: "Senior Product Manager",
+        email: "clara.bennett@cvora-example.com",
+        phone: "+352 621 482 190",
+        city: "Luxembourg",
+        country: "Luxembourg",
+        website: "clarabennett.design",
+        linkedin: "linkedin.com/in/clarabennett",
+        github: "",
+        photoDataUrl: "",
+        drivingLicense: "Category B",
+        nationality: "European",
+        availability: "Immediate",
+      },
+      summary:
+        "Product Manager with 6 years of experience shaping B2B financial and SaaS tools across European markets. Combines user research, clear roadmap prioritization, and cross-functional delivery with engineering and design teams.",
+      experience: [
+        {
+          id: "exp-1",
+          role: "Senior Product Manager",
+          company: "NordicPay Europe",
+          location: "Luxembourg",
+          startDate: "2023-03",
+          endDate: "",
+          current: true,
+          description:
+            "Led the merchant onboarding redesign across 4 European countries, lifting activation rate by 24%.\nCoordinated a 9-person squad (engineering, UX, compliance) through quarterly roadmap planning.\nIntroduced weekly customer discovery interviews directly informing backlog priorities.",
+        },
+        {
+          id: "exp-2",
+          role: "Product Manager",
+          company: "Atelier Cloud Solutions",
+          location: "Brussels, Belgium",
+          startDate: "2020-06",
+          endDate: "2023-02",
+          current: false,
+          description:
+            "Launched self-serve billing analytics used by 3,800+ SMB accounts across Benelux.\nReduced customer support tickets by 31% by simplifying invoice export workflows.",
+        },
+      ],
+      education: [
+        {
+          id: "edu-1",
+          degree: "M.Sc. in Management & Digital Innovation",
+          school: "University of Luxembourg",
+          location: "Luxembourg",
+          startDate: "2018-09",
+          endDate: "2020-06",
+          current: false,
+          details: "Honors thesis on European fintech adoption and UX trust patterns.",
+        },
+        {
+          id: "edu-2",
+          degree: "B.A. in Economics",
+          school: "Université Libre de Bruxelles",
+          location: "Brussels",
+          startDate: "2015-09",
+          endDate: "2018-06",
+          current: false,
+          details: "Focus on quantitative analysis and European markets.",
+        },
+      ],
+      skills: [
+        { id: "sk-1", name: "Product Strategy", category: "Product", level: 5 },
+        { id: "sk-2", name: "User Research", category: "Product", level: 5 },
+        { id: "sk-3", name: "Figma & Prototyping", category: "Tools", level: 4 },
+        { id: "sk-4", name: "SQL & Analytics", category: "Data", level: 4 },
+        { id: "sk-5", name: "Agile / Scrum", category: "Delivery", level: 5 },
+        { id: "sk-6", name: "Stakeholder Alignment", category: "Leadership", level: 5 },
+      ],
+      languages: [
+        { id: "l-1", language: "English", level: "native", details: "" },
+        { id: "l-2", language: "French", level: "C1", details: "DALF C1" },
+        { id: "l-3", language: "German", level: "B2", details: "" },
+        { id: "l-4", language: "Luxembourgish", level: "B1", details: "" },
+      ],
+      projects: [
+        {
+          id: "p-1",
+          name: "Open Accessibility Checklist for SaaS",
+          role: "Co-author",
+          url: "a11y-checklist.org",
+          startDate: "2024",
+          endDate: "2025",
+          description: "Practical open-source guide helping product teams audit WCAG AA compliance.",
+          technologies: "WCAG 2.2, Notion, Figma",
+        },
+      ],
+      certifications: [
+        {
+          id: "c-1",
+          name: "Professional Scrum Product Owner (PSPO I)",
+          issuer: "Scrum.org",
+          date: "2022",
+          credentialUrl: "",
+        },
+      ],
+      interests: [
+        { id: "i-1", name: "Trail running", details: "Ardennes 25 km" },
+        { id: "i-2", name: "Editorial typography", details: "" },
+        { id: "i-3", name: "Youth career mentoring", details: "Monthly workshops" },
+      ],
+      additional: [
+        { id: "a-1", label: "Volunteering", value: "Mentor for first-generation university students in Luxembourg" },
+      ],
+      customSections: [],
+      sectionOrder: [...DEFAULT_SECTION_ORDER],
+      hiddenSections: [],
+      sectionTitles: {},
+      design: {
+        accentColor: "#1d4ed8",
+        density: "standard",
+        fontScale: "md",
+        showPhoto: true,
+        showSkillLevels: true,
+      },
+    };
+  }
+
+  if (locale === "de") {
+    return {
+      id: `sample-de-${templateId}`,
+      title: "Lukas Weber — Produktmanager",
+      language: "de",
+      templateId,
+      createdAt: now,
+      updatedAt: now,
+      personal: {
+        firstName: "Lukas",
+        lastName: "Weber",
+        jobTitle: "Senior Produktmanager Digital",
+        email: "lukas.weber@cvora-example.de",
+        phone: "+352 621 510 340",
+        city: "Luxemburg",
+        country: "Luxemburg",
+        website: "lukasweber.eu",
+        linkedin: "linkedin.com/in/lukasweber",
+        github: "",
+        photoDataUrl: "",
+        drivingLicense: "Klasse B",
+        nationality: "Deutsch",
+        availability: "Ab sofort",
+      },
+      summary:
+        "Produktmanager mit 6 Jahren Erfahrung in der Entwicklung nutzerfreundlicher B2B-Plattformen im europäischen Umfeld. Verbindet strukturierte Datenanalyse, enge Zusammenarbeit mit Design und Engineering sowie klare Kundenorientierung.",
+      experience: [
+        {
+          id: "exp-1",
+          role: "Senior Produktmanager",
+          company: "NordicPay Europe",
+          location: "Luxemburg",
+          startDate: "2023-03",
+          endDate: "",
+          current: true,
+          description:
+            "Neugestaltung des Händler-Onboardings in 4 Ländern mit +24 % Abschlussrate.\nKoordination eines 9-köpfigen Teams aus Entwicklung, UX-Design und Compliance.\nAufbau regelmäßiger Kundeninterviews zur datengestützten Priorisierung.",
+        },
+        {
+          id: "exp-2",
+          role: "Produktmanager",
+          company: "RheinCloud GmbH",
+          location: "Köln",
+          startDate: "2020-06",
+          endDate: "2023-02",
+          current: false,
+          description:
+            "Einführung eines Self-Service-Reporting-Moduls für über 3.800 KMU-Kunden.\nSenkung der Support-Anfragen um 31 % durch vereinfachte Exportprozesse.",
+        },
+      ],
+      education: [
+        {
+          id: "edu-1",
+          degree: "M.Sc. Wirtschaftsinformatik",
+          school: "Universität Luxemburg",
+          location: "Luxemburg",
+          startDate: "2018-09",
+          endDate: "2020-06",
+          current: false,
+          details: "Schwerpunkt digitale Geschäftsmodelle und Nutzerforschung.",
+        },
+      ],
+      skills: [
+        { id: "sk-1", name: "Produktstrategie", category: "Produkt", level: 5 },
+        { id: "sk-2", name: "User Research", category: "Produkt", level: 5 },
+        { id: "sk-3", name: "Figma & Prototyping", category: "Tools", level: 4 },
+        { id: "sk-4", name: "SQL & KPI-Analyse", category: "Daten", level: 4 },
+        { id: "sk-5", name: "Agile / Scrum", category: "Methoden", level: 5 },
+        { id: "sk-6", name: "Stakeholder-Management", category: "Führung", level: 5 },
+      ],
+      languages: [
+        { id: "l-1", language: "Deutsch", level: "native", details: "" },
+        { id: "l-2", language: "Englisch", level: "C1", details: "IELTS 8.0" },
+        { id: "l-3", language: "Französisch", level: "B2", details: "" },
+        { id: "l-4", language: "Luxemburgisch", level: "B1", details: "" },
+      ],
+      projects: [
+        {
+          id: "p-1",
+          name: "Leitfaden Barrierefreies Web-Design",
+          role: "Mitautor",
+          url: "a11y-guide.eu",
+          startDate: "2024",
+          endDate: "2025",
+          description: "Praxisnaher Open-Source-Katalog für WCAG-AA-konforme SaaS-Oberflächen.",
+          technologies: "WCAG 2.2, Figma, Notion",
+        },
+      ],
+      certifications: [
+        { id: "c-1", name: "Professional Scrum Product Owner (PSPO I)", issuer: "Scrum.org", date: "2022", credentialUrl: "" },
+      ],
+      interests: [
+        { id: "i-1", name: "Halbmarathon", details: "Laufgruppe" },
+        { id: "i-2", name: "Typografie & Fotografie", details: "" },
+      ],
+      additional: [
+        { id: "a-1", label: "Ehrenamt", value: "Bewerbungscoaching für Studierende im ersten Berufsjahr" },
+      ],
+      customSections: [],
+      sectionOrder: [...DEFAULT_SECTION_ORDER],
+      hiddenSections: [],
+      sectionTitles: {},
+      design: {
+        accentColor: "#1d4ed8",
+        density: "standard",
+        fontScale: "md",
+        showPhoto: true,
+        showSkillLevels: true,
+      },
+    };
+  }
+
+  if (locale === "lb") {
+    return {
+      id: `sample-lb-${templateId}`,
+      title: "Claire Schmit — Projetmanagerin",
+      language: "lb",
+      templateId,
+      createdAt: now,
+      updatedAt: now,
+      personal: {
+        firstName: "Claire",
+        lastName: "Schmit",
+        jobTitle: "Senior Projetmanagerin Digital",
+        email: "claire.schmit@cvora-example.lu",
+        phone: "+352 621 304 812",
+        city: "Lëtzebuerg",
+        country: "Lëtzebuerg",
+        website: "claireschmit.lu",
+        linkedin: "linkedin.com/in/claireschmit",
+        github: "",
+        photoDataUrl: "",
+        drivingLicense: "Fürerschäin B",
+        nationality: "Lëtzebuergesch",
+        availability: "Direkt disponibel",
+      },
+      summary:
+        "Projetmanagerin mat 6 Joer Erfahrung an der Koordinatioun vun digitale B2B-Plattformen an engem méisproochege Kontext zu Lëtzebuerg. Verbënnt kloer Struktur, Clientsorientéierung an enk Zesummenaarbecht mat Design- an Entwécklungsekippen.",
+      experience: [
+        {
+          id: "exp-1",
+          role: "Senior Projetmanagerin",
+          company: "NordicPay Europe",
+          location: "Lëtzebuerg",
+          startDate: "2023-03",
+          endDate: "",
+          current: true,
+          description:
+            "Leedung vum Neiopbau vum Clients-Onboarding a 4 Länner (+24 % Aktivatioun).\nKoordinatioun vun enger Ekipp vun 9 Persounen (Entwécklung, UX, Compliance).\nAféierung vu reegelméissege Clientsgespréicher fir eng kloer Prioriséierung.",
+        },
+        {
+          id: "exp-2",
+          role: "Projetmanagerin",
+          company: "Atelier Cloud Solutions",
+          location: "Esch-Uelzecht",
+          startDate: "2020-06",
+          endDate: "2023-02",
+          current: false,
+          description:
+            "Lancement vun engem Reporting-Tool fir iwwer 3.800 Betriber an der Groussregioun.\nReduktioun vun de Support-Ufroen ëm 31 % duerch méi einfach Export-Prozesser.",
+        },
+      ],
+      education: [
+        {
+          id: "edu-1",
+          degree: "Master am Management & Digitaler Innovatioun",
+          school: "Universitéit Lëtzebuerg",
+          location: "Lëtzebuerg",
+          startDate: "2018-09",
+          endDate: "2020-06",
+          current: false,
+          details: "Memoire iwwer digital Vertrauensfacteuren an der FinTech-Branche.",
+        },
+      ],
+      skills: [
+        { id: "sk-1", name: "Projetmanagement", category: "Management", level: 5 },
+        { id: "sk-2", name: "User Research", category: "Produkt", level: 5 },
+        { id: "sk-3", name: "Figma & Prototyping", category: "Tools", level: 4 },
+        { id: "sk-4", name: "SQL & KPI-Analyse", category: "Daten", level: 4 },
+        { id: "sk-5", name: "Agile / Scrum", category: "Methoden", level: 5 },
+        { id: "sk-6", name: "Kommunikatioun", category: "Ekipp", level: 5 },
+      ],
+      languages: [
+        { id: "l-1", language: "Lëtzebuergesch", level: "native", details: "" },
+        { id: "l-2", language: "Franséisch", level: "C2", details: "" },
+        { id: "l-3", language: "Däitsch", level: "C1", details: "" },
+        { id: "l-4", language: "Englesch", level: "C1", details: "IELTS 8.0" },
+      ],
+      projects: [
+        {
+          id: "p-1",
+          name: "Open Accessibility Guide",
+          role: "Mat-Auteur",
+          url: "a11y-checklist.org",
+          startDate: "2024",
+          endDate: "2025",
+          description: "Praktesche Guide fir zougänglech Webapplikatiounen no WCAG AA.",
+          technologies: "WCAG 2.2, Figma, Notion",
+        },
+      ],
+      certifications: [
+        { id: "c-1", name: "Professional Scrum Product Owner (PSPO I)", issuer: "Scrum.org", date: "2022", credentialUrl: "" },
+      ],
+      interests: [
+        { id: "i-1", name: "Laafen", details: "ING Night Marathon" },
+        { id: "i-2", name: "Fotografie", details: "" },
+      ],
+      additional: [
+        { id: "a-1", label: "Bénévolat", value: "Mentoring fir jonk Diploméierter beim Beruffsuestieg" },
+      ],
+      customSections: [],
+      sectionOrder: [...DEFAULT_SECTION_ORDER],
+      hiddenSections: [],
+      sectionTitles: {},
+      design: {
+        accentColor: "#1d4ed8",
+        density: "standard",
+        fontScale: "md",
+        showPhoto: true,
+        showSkillLevels: true,
+      },
+    };
+  }
+
+  // Default: French
+  return {
+    id: `sample-fr-${templateId}`,
+    title: "Camille Laurent — Cheffe de produit",
+    language: "fr",
+    templateId,
+    createdAt: now,
+    updatedAt: now,
+    personal: {
+      firstName: "Camille",
+      lastName: "Laurent",
+      jobTitle: "Cheffe de produit digital",
+      email: "camille.laurent@cvora-exemple.fr",
+      phone: "+352 621 482 190",
+      city: "Luxembourg",
+      country: "Luxembourg",
+      website: "camillelaurent.fr",
+      linkedin: "linkedin.com/in/camillelaurent",
+      github: "",
+      photoDataUrl: "",
+      drivingLicense: "Permis B",
+      nationality: "Française",
+      availability: "Disponible immédiatement",
+    },
+    summary:
+      "Cheffe de produit avec 6 ans d'expérience dans la conception d'outils SaaS et financiers sur les marchés européens. Allie recherche utilisateur, priorisation stratégique et pilotage d'équipes produit, design et ingénierie.",
+    experience: [
+      {
+        id: "exp-1",
+        role: "Cheffe de produit Senior",
+        company: "NordicPay Europe",
+        location: "Luxembourg",
+        startDate: "2023-03",
+        endDate: "",
+        current: true,
+        description:
+          "Pilotage de la refonte du parcours d'inscription marchands dans 4 pays européens (+24 % d'activation).\nCoordination d'une équipe pluridisciplinaire de 9 personnes (tech, UX, conformité).\nMise en place d'entretiens clients hebdomadaires guidant directement la feuille de route.",
+      },
+      {
+        id: "exp-2",
+        role: "Cheffe de produit",
+        company: "Atelier Cloud Solutions",
+        location: "Lyon, France",
+        startDate: "2020-06",
+        endDate: "2023-02",
+        current: false,
+        description:
+          "Lancement d'un tableau de bord analytique utilisé par plus de 3 800 PME.\nRéduction de 31 % des demandes au support grâce à la simplification de l'export comptable.",
+      },
+    ],
+    education: [
+      {
+        id: "edu-1",
+        degree: "Master Management & Innovation Digitale",
+        school: "Université du Luxembourg",
+        location: "Luxembourg",
+        startDate: "2018-09",
+        endDate: "2020-06",
+        current: false,
+        details: "Mémoire avec mention sur l'ergonomie et la confiance dans les services financiers.",
+      },
+      {
+        id: "edu-2",
+        degree: "Licence Économie & Gestion",
+        school: "Université Lyon 2",
+        location: "Lyon",
+        startDate: "2015-09",
+        endDate: "2018-06",
+        current: false,
+        details: "Parcours analyse quantitative et gestion de projet.",
+      },
+    ],
+    skills: [
+      { id: "sk-1", name: "Stratégie produit", category: "Produit", level: 5 },
+      { id: "sk-2", name: "Recherche utilisateur", category: "Produit", level: 5 },
+      { id: "sk-3", name: "Figma & Prototypage", category: "Outils", level: 4 },
+      { id: "sk-4", name: "SQL & Analyse KPI", category: "Données", level: 4 },
+      { id: "sk-5", name: "Agile / Scrum", category: "Méthodes", level: 5 },
+      { id: "sk-6", name: "Animation d'ateliers", category: "Leadership", level: 5 },
+    ],
+    languages: [
+      { id: "l-1", language: "Français", level: "native", details: "" },
+      { id: "l-2", language: "Anglais", level: "C1", details: "TOEIC 945" },
+      { id: "l-3", language: "Allemand", level: "B2", details: "" },
+      { id: "l-4", language: "Luxembourgeois", level: "B1", details: "" },
+    ],
+    projects: [
+      {
+        id: "p-1",
+        name: "Guide open source d'accessibilité web",
+        role: "Co-autrice",
+        url: "a11y-checklist.org",
+        startDate: "2024",
+        endDate: "2025",
+        description: "Checklist pratique aidant les équipes produit à auditer la conformité WCAG AA.",
+        technologies: "WCAG 2.2, Figma, Notion",
+      },
+    ],
+    certifications: [
+      {
+        id: "c-1",
+        name: "Professional Scrum Product Owner (PSPO I)",
+        issuer: "Scrum.org",
+        date: "2022",
+        credentialUrl: "",
+      },
+    ],
+    interests: [
+      { id: "i-1", name: "Course sur sentier", details: "Semi-marathon" },
+      { id: "i-2", name: "Typographie éditoriale", details: "" },
+      { id: "i-3", name: "Mentorat étudiant", details: "Ateliers mensuels" },
+    ],
+    additional: [
+      { id: "a-1", label: "Bénévolat", value: "Accompagnement à l'insertion professionnelle des jeunes diplômés" },
+    ],
+    customSections: [],
+    sectionOrder: [...DEFAULT_SECTION_ORDER],
+    hiddenSections: [],
+    sectionTitles: {},
+    design: {
+      accentColor: "#1d4ed8",
+      density: "standard",
+      fontScale: "md",
+      showPhoto: true,
+      showSkillLevels: true,
+    },
+  };
+}
