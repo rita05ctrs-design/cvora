@@ -7,7 +7,7 @@ import { Globe, LogOut, Menu, Moon, Sun, User, X } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { CvoraLogo } from "./Logo";
 import { AuthModal } from "./AuthModal";
-import { createEmptyCv, type SupportedLocale } from "@/types/cv";
+import type { SupportedLocale } from "@/types/cv";
 
 const LOCALES: { code: SupportedLocale; label: string }[] = [
   { code: "fr", label: "FR" },
@@ -27,16 +27,13 @@ export function Navbar() {
     user,
     signOut,
     cvs,
-    saveCv,
     setAuthModalOpen,
   } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const handleQuickCreate = async () => {
-    const newCv = createEmptyCv({ language: uiLocale, templateId: "modern" });
-    await saveCv(newCv);
+  const handleQuickCreate = () => {
     setMobileOpen(false);
-    router.push(`/editor/${newCv.id}`);
+    router.push("/create");
   };
 
   return (
@@ -49,6 +46,12 @@ export function Navbar() {
             </Link>
 
             <nav className="hidden items-center gap-6 text-[14px] font-medium text-[var(--ink-secondary)] md:flex">
+              <Link
+                href="/create"
+                className="font-semibold text-blue-600 transition-colors hover:text-blue-700 dark:text-blue-400"
+              >
+                Express
+              </Link>
               <Link
                 href="/templates"
                 className="transition-colors hover:text-[var(--ink-primary)]"
@@ -140,7 +143,7 @@ export function Navbar() {
 
             <button
               type="button"
-              onClick={() => void handleQuickCreate()}
+              onClick={handleQuickCreate}
               className="rounded-lg bg-neutral-950 px-4 py-2 text-[13px] font-semibold text-white shadow-xs transition-all hover:bg-neutral-800 active:scale-[0.99] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
             >
               {t.nav.createCv}
@@ -241,7 +244,7 @@ export function Navbar() {
 
             <button
               type="button"
-              onClick={() => void handleQuickCreate()}
+              onClick={handleQuickCreate}
               className="mt-4 w-full rounded-lg bg-neutral-950 py-2.5 text-sm font-semibold text-white dark:bg-white dark:text-neutral-950"
             >
               {t.nav.createCv}

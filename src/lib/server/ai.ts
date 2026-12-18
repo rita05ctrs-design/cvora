@@ -286,3 +286,120 @@ export async function runServerAiAssist(params: {
   const text = data.choices?.[0]?.message?.content || "";
   return extractJsonObject(text);
 }
+
+export interface ExpressComposeInput {
+  locale: SupportedLocale;
+  sectorName: string;
+  role: string;
+  level: string;
+  tone: string;
+  degree?: string;
+  school?: string;
+  company?: string;
+  selectedBullets: string[];
+  selectedSkills: string[];
+  languages: { language: string; level: string }[];
+  interests: string[];
+  extraNotes?: string;
+}
+
+export interface ExpressComposeOutput {
+  summary: string;
+  refinedBullets: string[];
+  headline: string;
+}
+
+export async function composeCvWithAi(input: ExpressComposeInput): Promise<ExpressComposeOutput> {
+  const cfg = getAiConfig();
+  if (!cfg.configured || !cfg.provider || !cfg.model) {
+    throw new Error("AI_NOT_CONFIGURED");
+  }
+
+  const langName = LANGUAGE_LABELS[input.locale] ?? "French";
+  const systemPrompt = `You are CVORA's senior career editor. Compose bespoke, concise, premium-quality resume copy in ${langName}.
+STRICT NON-NEGOTIABLE RULES:
+1. NEVER invent employers, degrees, dates, certifications, metrics, or skills not provided by the user.
+2. Elevate ONLY the user's selected missions and background into crisp, authentic, recruiter-ready phrasing.
+3. Return ONLY valid JSON (no markdown fences):
+{
+  "headline": "Clean target job title",
+  "summary": "A 3-line executive-quality professional summary strictly grounded in the user's selections",
+  "refinedBullets": ["Crisp bullet 1", "Crisp bullet 2", "..."]
+}`;
+
+  const userPrompt = `Compose tailored CV copy from ONLY these real user selections:
+${JSON.stringify(input, null, 2)}`;
+
+  let rawText = "";
+  if (cfg.provider === "anthropic") {
+    const res = await fetch(cfg.baseUrl || "https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": cfg.apiKey,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model: cfg.model,
+        max_tokens: 1200,
+        system: systemPrompt,
+        messages: [{ role: "user", content: userPrompt }],
+      }),
+    });
+    if (!res.ok) throw new Error(`AI provider error (${res.status})`);
+    const data = (await res.json()) as { content?: { text?: string }[] };
+    rawText = data.content?.[0]?.text || "";
+  } else if (cfg.provider === "gemini") {
+    const endpoint =
+      cfg.baseUrl ||
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`;
+    const res = await fetch(`${endpoint}?key=${encodeURIComponent(cfg.apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        generationConfig: { responseMimeType: "application/json" },
+      }),
+    });
+    if (!res.ok) throw new Error(`AI provider error (${res.status})`);
+    const data = (await res.json()) as {
+      candidates?: { content?: { parts?: { text?: string }[] } }[];
+    };
+    rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  } else {
+    const endpointBase = (cfg.baseUrl || "https://api.openai.com/v1").replace(/\/$/, "");
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (cfg.apiKey) headers["Authorization"] = `Bearer ${cfg.apiKey}`;
+    const res = await fetch(`${endpointBase}/chat/completions`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: cfg.model,
+        temperature: 0.35,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+      }),
+    });
+    if (!res.ok) throw new Error(`AI provider error (${res.status})`);
+    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    rawText = data.choices?.[0]?.message?.content || "";
+  }
+
+  const cleaned = rawText
+    .trim()
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+  const parsed = JSON.parse(cleaned) as Partial<ExpressComposeOutput>;
+  return {
+    headline: typeof parsed.headline === "string" && parsed.headline.trim() ? parsed.headline.trim() : input.role,
+    summary: typeof parsed.summary === "string" ? parsed.summary.trim() : "",
+    refinedBullets: Array.isArray(parsed.refinedBullets)
+      ? parsed.refinedBullets.filter((b): b is string => typeof b === "string" && b.trim().length > 0)
+      : input.selectedBullets,
+  };
+}

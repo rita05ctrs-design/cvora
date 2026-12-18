@@ -14,7 +14,15 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  Wand2,
 } from "lucide-react";
+import {
+  CAREER_SECTORS,
+  COMMON_INTEREST_CHIPS,
+  composeSmartSummary,
+  findMatchingSectorForRole,
+  type SummaryTone,
+} from "@/lib/express/careerCatalog";
 import {
   createId,
   type CefrLevel,
@@ -139,6 +147,7 @@ export function StepForms({
   );
   const [skillInput, setSkillInput] = useState("");
   const [skillCategoryInput, setSkillCategoryInput] = useState("");
+  const [bulletSectorOverride, setBulletSectorOverride] = useState<string>("");
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   const isCore = activeStep in t.editor.steps;
@@ -524,14 +533,62 @@ export function StepForms({
 
   // ==================== STEP 2: SUMMARY ====================
   if (activeStep === "summary") {
+    const generateLocalSummary = (tone: SummaryTone) => {
+      const level =
+        cv.experience.length === 0
+          ? "beginner"
+          : cv.experience.length === 1
+            ? "junior"
+            : cv.experience.length === 2
+              ? "mid"
+              : "senior";
+      const composed = composeSmartSummary({
+        locale: cv.language,
+        role: cv.personal.jobTitle || cv.experience[0]?.role || "",
+        level,
+        degree: cv.education[0]?.degree,
+        skills: cv.skills.map((s) => s.name),
+        languages: cv.languages.map((l) => l.language),
+        tone,
+      });
+      onChange((prev) => ({ ...prev, summary: composed }));
+    };
+
     return (
       <div>
         {renderSectionHeader(stepInfo!.label, stepInfo!.guide, stepInfo!.example)}
+
+        {/* 1-Click Auto-Compose Summary Bar */}
+        <div className="mb-3 rounded-xl border border-blue-200/70 bg-blue-50/60 p-3 dark:border-blue-900/50 dark:bg-blue-950/25">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-blue-900 dark:text-blue-200">
+            <Wand2 className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+            <span>Rédiger automatiquement en 1 clic (à partir de vos infos)</span>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: "balanced", label: "Style équilibré" },
+                { id: "dynamic", label: "Style dynamique" },
+                { id: "executive", label: "Style structuré / senior" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => generateLocalSummary(opt.id)}
+                className="rounded-lg border border-blue-200 bg-white px-2.5 py-1 text-xs font-semibold text-blue-800 shadow-2xs transition-colors hover:bg-blue-600 hover:text-white dark:border-blue-800 dark:bg-neutral-900 dark:text-blue-200"
+              >
+                ✨ {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <textarea
           rows={6}
           value={cv.summary}
           onChange={(e) => onChange((prev) => ({ ...prev, summary: e.target.value }))}
-          placeholder="Présentez en 3 à 4 phrases votre parcours, vos compétences clés et le poste recherché…"
+          placeholder="Cliquez sur un style ci-dessus pour générer automatiquement, ou écrivez librement…"
           className={`${INPUT_CLASS} resize-y leading-relaxed`}
         />
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -772,9 +829,72 @@ export function StepForms({
                         ),
                       }))
                     }
-                    placeholder="Une mission ou un résultat concret par ligne…"
+                    placeholder="Cliquez sur les missions prêtes ci-dessous ou saisissez vos réalisations…"
                     className={`${INPUT_CLASS} resize-y`}
                   />
+
+                  {/* 1-Click Professional Mission Bullets */}
+                  {(() => {
+                    const matched =
+                      CAREER_SECTORS.find((s) => s.id === bulletSectorOverride) ??
+                      findMatchingSectorForRole(exp.role || cv.personal.jobTitle) ??
+                      CAREER_SECTORS[0];
+                    return (
+                      <div className="mt-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/70 p-2.5">
+                        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--ink-secondary)]">
+                            <Wand2 className="h-3 w-3 text-blue-600" />
+                            Ajouter une phrase pro en 1 clic :
+                          </span>
+                          <select
+                            value={matched.id}
+                            onChange={(e) => setBulletSectorOverride(e.target.value)}
+                            className="rounded border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2 py-0.5 text-[10px] font-medium text-[var(--ink-secondary)] outline-none"
+                          >
+                            {CAREER_SECTORS.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.name[uiLocale]}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {matched.bullets[cv.language].slice(0, 5).map((b, bIdx) => {
+                            const already = exp.description.includes(b);
+                            return (
+                              <button
+                                key={bIdx}
+                                type="button"
+                                disabled={already}
+                                onClick={() =>
+                                  onChange((prev) => ({
+                                    ...prev,
+                                    experience: prev.experience.map((it) =>
+                                      it.id === exp.id
+                                        ? {
+                                            ...it,
+                                            description: it.description.trim()
+                                              ? `${it.description.trim()}\n${b}`
+                                              : b,
+                                          }
+                                        : it
+                                    ),
+                                  }))
+                                }
+                                className={`rounded-md border px-2 py-1 text-left text-[11px] leading-snug transition-colors ${
+                                  already
+                                    ? "border-emerald-200 bg-emerald-50 text-emerald-700 opacity-60 dark:border-emerald-900 dark:bg-emerald-950/30"
+                                    : "border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--ink-secondary)] hover:border-blue-500 hover:text-[var(--ink-primary)]"
+                                }`}
+                              >
+                                + {b.length > 68 ? `${b.slice(0, 68)}…` : b}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             </div>
@@ -1517,15 +1637,37 @@ export function StepForms({
 
   // ==================== STEP 9: INTERESTS ====================
   if (activeStep === "interests") {
-    const addInterest = () =>
+    const addInterest = (name = "") =>
       onChange((prev) => ({
         ...prev,
-        interests: [...prev.interests, { id: createId("int"), name: "", details: "" }],
+        interests: [...prev.interests, { id: createId("int"), name, details: "" }],
       }));
 
     return (
       <div>
         {renderSectionHeader(stepInfo!.label, stepInfo!.guide, stepInfo!.example)}
+
+        <div className="mb-4 flex flex-wrap gap-1.5">
+          {COMMON_INTEREST_CHIPS[cv.language].map((chip) => {
+            const added = cv.interests.some((i) => i.name.toLowerCase() === chip.toLowerCase());
+            return (
+              <button
+                key={chip}
+                type="button"
+                disabled={added}
+                onClick={() => addInterest(chip)}
+                className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
+                  added
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700 opacity-60 dark:border-emerald-900 dark:bg-emerald-950/30"
+                    : "border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--ink-secondary)] hover:border-blue-500 hover:text-blue-600"
+                }`}
+              >
+                + {chip}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="space-y-2.5">
           {cv.interests.map((item) => (
             <div
@@ -1577,7 +1719,7 @@ export function StepForms({
 
           <button
             type="button"
-            onClick={addInterest}
+            onClick={() => addInterest("")}
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-card)] py-3 text-sm font-semibold text-[var(--ink-primary)] hover:border-blue-600 hover:text-blue-600"
           >
             <Plus className="h-4 w-4" />
@@ -1590,15 +1732,36 @@ export function StepForms({
 
   // ==================== STEP 10: ADDITIONAL ====================
   if (activeStep === "additional") {
-    const addAdditional = () =>
+    const addAdditional = (label = "", value = "") =>
       onChange((prev) => ({
         ...prev,
-        additional: [...prev.additional, { id: createId("add"), label: "", value: "" }],
+        additional: [...prev.additional, { id: createId("add"), label, value }],
       }));
+
+    const quickExtras = [
+      { label: "Permis", value: "Permis B — Véhicule personnel" },
+      { label: "Disponibilité", value: "Disponible immédiatement" },
+      { label: "Bénévolat", value: "Engagement associatif et entraide locale" },
+      { label: "Références", value: "Disponibles sur demande" },
+    ];
 
     return (
       <div>
         {renderSectionHeader(stepInfo!.label, stepInfo!.guide, stepInfo!.example)}
+
+        <div className="mb-4 flex flex-wrap gap-1.5">
+          {quickExtras.map((q) => (
+            <button
+              key={q.label}
+              type="button"
+              onClick={() => addAdditional(q.label, q.value)}
+              className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] hover:border-blue-500 hover:text-blue-600"
+            >
+              + {q.label}
+            </button>
+          ))}
+        </div>
+
         <div className="space-y-3">
           {cv.additional.map((item) => (
             <div
@@ -1658,7 +1821,7 @@ export function StepForms({
 
           <button
             type="button"
-            onClick={addAdditional}
+            onClick={() => addAdditional("", "")}
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-card)] py-3 text-sm font-semibold text-[var(--ink-primary)] hover:border-blue-600 hover:text-blue-600"
           >
             <Plus className="h-4 w-4" />

@@ -3,11 +3,11 @@ services:
     name: cvora
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start
     envVars:
-      - key: NODE_ENV
-        value: production
+      - key: NODE_VERSION
+        value: 22.14.0
       - key: AI_PROVIDER
         sync: false
       - key: AI_API_KEY

@@ -89,14 +89,14 @@ export function LandingPage() {
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => void startWithTemplate(heroTemplate, heroAccent)}
+                  <Link
+                    href="/create"
                     className="inline-flex items-center gap-2 rounded-xl bg-neutral-950 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-neutral-800 active:scale-[0.99] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
                   >
+                    <Sparkles className="h-4 w-4 text-blue-400 dark:text-blue-600" />
                     <span>{t.hero.primaryCta}</span>
                     <ArrowRight className="h-4 w-4" />
-                  </button>
+                  </Link>
 
                   <Link
                     href="/guide"
@@ -107,7 +107,16 @@ export function LandingPage() {
                   </Link>
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-4 flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => void startWithTemplate(heroTemplate, heroAccent)}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+                  >
+                    <FileText className="h-3.5 w-3.5" />
+                    <span>Éditeur manuel libre</span>
+                  </button>
+                  <span className="text-[var(--border-strong)]">•</span>
                   <button
                     type="button"
                     onClick={() => setImportOpen(true)}
@@ -457,14 +466,14 @@ export function LandingPage() {
               {t.brand.freeBadge}
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => void startWithTemplate("modern")}
+              <Link
+                href="/create"
                 className="inline-flex items-center gap-2 rounded-xl bg-neutral-950 px-6 py-3.5 text-sm font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
               >
+                <Sparkles className="h-4 w-4 text-blue-400 dark:text-blue-600" />
                 <span>{t.hero.primaryCta}</span>
                 <ArrowRight className="h-4 w-4" />
-              </button>
+              </Link>
               <Link
                 href="/templates"
                 className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-card)] px-6 py-3.5 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]"

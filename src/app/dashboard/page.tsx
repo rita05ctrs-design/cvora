@@ -13,6 +13,7 @@ import {
   HardDrive,
   Pencil,
   Plus,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
@@ -104,6 +105,13 @@ export default function DashboardPage() {
                 <span>{t.dashboard.backupExport}</span>
               </button>
             )}
+            <Link
+              href="/create"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>Création Express</span>
+            </Link>
             <button
               type="button"
               onClick={() => void handleCreate()}
